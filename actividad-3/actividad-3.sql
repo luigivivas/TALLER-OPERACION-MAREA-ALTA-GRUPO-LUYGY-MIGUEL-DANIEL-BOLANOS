@@ -1,49 +1,44 @@
 -- =============================================================================
--- ACTIVIDAD 3 · EL TERRITORIO EN DATOS
--- Bases de Datos · MySQL 8.x · Base de datos de práctica: geografia
--- -----------------------------------------------------------------------------
+-- Actividad 3 - El territorio en datos (Bases de Datos, MySQL)
+-- Base de datos: geografia
+--
 -- Grupo 04
---   Integrantes : Micolta Garces Jorge Ivan
---                 Vivas Moreno Luygy Ruben
---                 Estupiñan Valenzuela Erika Alexandra
--- Entrega de  : Luygy Ruben Vivas Moreno
--- Guía        : https://github.com/ProfeLucio/BD-2026-2/tree/main/actividad-3
--- -----------------------------------------------------------------------------
--- ORDEN DE TRABAJO (el mismo de la guía):
---   Paso 0  Carga original + copia sin cambios
---   CHECK-IN (viernes 27/11)  ->  Pregunta 1, Pregunta 2 y Paso común C1
---   Preguntas 3 y 4           ->  sobre la carga original (copia sin cambios)
---   Pasos comunes C2 a C9
---   Preguntas 5 y 6           ->  análisis después de la preparación común
---   Preguntas 7, 8 y 9        ->  mantenimiento (la 9 en una copia desechable)
+-- Integrantes: Micolta Garces Jorge Ivan, Vivas Moreno Luygy Ruben,
+--              Estupiñan Valenzuela Erika Alexandra
+-- Entrega de: Luygy Ruben Vivas Moreno
+-- Guía: https://github.com/ProfeLucio/BD-2026-2/tree/main/actividad-3
 --
--- CONVENCIONES
---   * Cada bloque lleva un comentario con el paso o la pregunta que resuelve.
---   * Las comprobaciones "antes / después" van marcadas con  -- [ANTES]  y
---     -- [DESPUÉS]  para poder capturarlas como evidencia.
---   * NULL significa "dato desconocido"; nunca se reemplaza por 0.
---   * Los datos de práctica son ficticios.
+-- Orden de trabajo (el de la guía):
+--   Paso 0            carga original y copia sin cambios
+--   Check-in          preguntas 1 y 2 y paso común C1
+--   Preguntas 3 y 4   sobre la copia sin cambios
+--   Pasos C2 a C9
+--   Preguntas 5 y 6
+--   Preguntas 7, 8 y 9
 --
--- CÓMO EJECUTARLO
---   Cliente mysql, parado en la carpeta actividad-3 :
---       mysql -u root --default-character-set=utf8mb4 --table
---       mysql> SOURCE data_geografia.sql;      (Paso 0)
---       mysql> SOURCE actividad-3.sql;         (o copiar bloque por bloque)
---   HeidiSQL / Workbench: cargar data_geografia.sql y ejecutarlo; luego abrir
---   este archivo y ejecutar bloque por bloque para capturar cada evidencia.
+-- Notas
+--   * Cada bloque tiene un comentario con el paso o la pregunta que resuelve.
+--   * Las revisiones van marcadas con [ANTES], [DESPUÉS] y [CONTROL] para
+--     poder tomar las capturas.
+--   * NULL quiere decir "no se conoce el dato"; nunca lo cambio por 0.
+--
+-- Cómo correrlo (desde la carpeta actividad-3):
+--   mysql -u root --default-character-set=utf8mb4 --table
+--   mysql> SOURCE data_geografia.sql;
+--   mysql> SOURCE actividad-3.sql;      (o copiar bloque por bloque)
 -- =============================================================================
 
 
 -- =============================================================================
--- PASO 0 · CARGA ORIGINAL Y COPIA SIN CAMBIOS
+-- PASO 0 - CARGA ORIGINAL Y COPIA SIN CAMBIOS
 -- =============================================================================
 
--- Paso 0.1 · Carga original.
+-- Paso 0.1 - Carga original.
 -- Ejecutar ANTES de este archivo:  SOURCE data_geografia.sql;
 -- (elimina y vuelve a crear la base geografia con los datos originales)
 USE geografia;
 
--- Paso 0.2 · Verificar versión y volumen de la carga original.
+-- Paso 0.2 - Verificar versión y volumen de la carga original.
 SELECT VERSION() AS version_mysql, DATABASE() AS base_en_uso;
 
 SELECT (SELECT COUNT(*) FROM continente)   AS continentes,
@@ -51,10 +46,10 @@ SELECT (SELECT COUNT(*) FROM continente)   AS continentes,
        (SELECT COUNT(*) FROM departamento) AS divisiones_administrativas,
        (SELECT COUNT(*) FROM ciudad)       AS ciudades;
 
--- Paso 0.3 · Copia local SIN CAMBIOS de la carga original.
--- La guía pide que las preguntas 3 y 4 se evalúen sobre la carga original y no
--- sobre la base ya modificada por C1. En lugar de recargar el script, se deja
--- una copia de solo lectura (geografia_original) hecha ANTES de aplicar C1.
+-- Paso 0.3 - Copia local SIN CAMBIOS de la carga original.
+-- La guía pide que las preguntas 3 y 4 se respondan con la carga original y no
+-- con la base ya modificada por C1. En vez de recargar el script, dejo una
+-- copia (geografia_original) hecha ANTES de aplicar C1.
 DROP DATABASE IF EXISTS geografia_original;
 CREATE DATABASE geografia_original CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
@@ -76,16 +71,16 @@ SELECT (SELECT COUNT(*) FROM geografia_original.continente)   AS continentes,
 
 
 -- =============================================================================
--- CHECK-IN EN CLASE · CONSULTAS 1 Y 2 + PASO C1
+-- CHECK-IN EN CLASE - CONSULTAS 1 Y 2 + PASO C1
 -- =============================================================================
 
 -- -----------------------------------------------------------------------------
 -- Pregunta 1
 -- Encuentre los países y territorios que contienen la palabra «Isla» en su
 -- nombre.
--- Criterio: se busca la PALABRA completa «Isla». Se rodea el nombre con
--- espacios para que el patrón ' Isla ' solo coincida con palabras completas y
--- no con «Islas ...» (plural) ni con «Islandia» (contiene la cadena «Isla»).
+-- Criterio: tomé «Isla» como palabra completa. Le pongo espacios al nombre
+-- para que el patrón ' Isla ' no agarre «Islas ...» (plural) ni «Islandia»,
+-- que solo tiene esas letras dentro de otra palabra.
 -- -----------------------------------------------------------------------------
 USE geografia;
 
@@ -96,7 +91,7 @@ FROM pais
 WHERE CONCAT(' ', nombre, ' ') LIKE '% Isla %'
 ORDER BY nombre;
 
--- Pregunta 1 (comprobación) · Qué coincidencias de la subcadena «Isla» se
+-- Pregunta 1 (comprobación) - Qué coincidencias de la subcadena «Isla» se
 -- descartaron y por qué. Muestra las 21 coincidencias del patrón '%Isla%'.
 SELECT nombre AS pais_o_territorio,
        CASE
@@ -135,7 +130,7 @@ DESCRIBE ciudad;
 
 ALTER TABLE ciudad
   ADD COLUMN poblacion_estimada INT UNSIGNED NULL
-      COMMENT 'Población estimada en habitantes; NULL = desconocida',
+      COMMENT 'Poblacion estimada en habitantes; NULL = desconocida',
   ADD CONSTRAINT chk_ciudad_poblacion CHECK (poblacion_estimada >= 0);
 
 -- [DESPUÉS] El atributo quedó agregado, admite NULL y tiene su restricción
@@ -152,7 +147,7 @@ FROM ciudad;
 
 
 -- =============================================================================
--- PREGUNTAS 3 Y 4 · SOBRE LA CARGA ORIGINAL (copia geografia_original)
+-- PREGUNTAS 3 Y 4 - SOBRE LA CARGA ORIGINAL (copia geografia_original)
 -- =============================================================================
 USE geografia_original;
 
@@ -160,8 +155,8 @@ USE geografia_original;
 -- Pregunta 3
 -- Identifique las divisiones administrativas de Colombia que no tienen
 -- ciudades registradas.
--- LEFT JOIN conserva todas las divisiones; las que no encuentran ciudad
--- quedan con c.id_ciudad NULL, y ese NULL es lo que se filtra.
+-- Con LEFT JOIN no se pierde ninguna división; las que no tienen ciudad
+-- quedan con c.id_ciudad en NULL y ese NULL es lo que filtro.
 -- -----------------------------------------------------------------------------
 SELECT d.id_departamento,
        d.codigo_iso3166_2,
@@ -174,7 +169,7 @@ WHERE p.codigo_iso2 = 'CO'
   AND c.id_ciudad IS NULL
 ORDER BY d.nombre;
 
--- Pregunta 3 (comprobación) · Respalda el resultado: si la consulta no devuelve
+-- Pregunta 3 (comprobación) - Respalda el resultado: si la consulta no devuelve
 -- filas debe ser porque ninguna división colombiana está sin ciudades.
 SELECT COUNT(*)  AS divisiones_colombia,
        SUM(x.n = 0) AS divisiones_sin_ciudades,
@@ -192,9 +187,9 @@ FROM (SELECT d.id_departamento, COUNT(c.id_ciudad) AS n
 -- Presente por continente la cantidad de países y territorios, divisiones
 -- administrativas y ciudades registradas, evitando contabilizar varias veces
 -- un mismo país, división administrativa o ciudad.
--- Al encadenar JOIN, cada país se repite por cada división y cada división por
--- cada ciudad; por eso se cuenta con COUNT(DISTINCT id). LEFT JOIN conserva los
--- continentes y países que no tienen niveles inferiores.
+-- Al encadenar los JOIN, cada país se repite por cada división y cada división
+-- por cada ciudad, así que cuento con COUNT(DISTINCT id). Uso LEFT JOIN para
+-- no perder los continentes y países que no tienen divisiones ni ciudades.
 -- -----------------------------------------------------------------------------
 SELECT co.nombre                        AS continente,
        COUNT(DISTINCT p.id_pais)        AS paises_y_territorios,
@@ -207,7 +202,7 @@ LEFT JOIN ciudad c       ON c.id_departamento = d.id_departamento
 GROUP BY co.id_continente, co.nombre
 ORDER BY co.id_continente;
 
--- Pregunta 4 (comprobación) · Qué pasaría SIN DISTINCT: el conteo se infla
+-- Pregunta 4 (comprobación) - Qué pasaría SIN DISTINCT: el conteo se infla
 -- porque cada fila del JOIN repite al país y a la división.
 SELECT co.nombre                 AS continente,
        COUNT(p.id_pais)          AS paises_contados_sin_distinct,
@@ -223,7 +218,7 @@ USE geografia;
 
 
 -- =============================================================================
--- PREPARACIÓN COMÚN · PASOS C2 A C9  (C1 ya se aplicó en el check-in)
+-- PREPARACIÓN COMÚN - PASOS C2 A C9  (C1 ya se aplicó en el check-in)
 -- =============================================================================
 
 -- -----------------------------------------------------------------------------
@@ -276,7 +271,7 @@ DESCRIBE ciudad;
 
 ALTER TABLE ciudad
   ADD COLUMN anio_referencia YEAR NULL
-      COMMENT 'Año de referencia de las estimaciones; NULL = desconocido';
+      COMMENT 'Anio de referencia de las estimaciones; NULL = desconocido';
 
 -- [DESPUÉS]
 DESCRIBE ciudad;
@@ -506,13 +501,13 @@ WHERE p.codigo_iso2 = 'CO'
 GROUP BY d.id_departamento, d.nombre, d.tipo
 ORDER BY d.nombre;
 
--- Pregunta 6 (apoyo A) · Totales de Colombia para interpretar la suma.
+-- Pregunta 6 (apoyo A) - Totales de Colombia para interpretar la suma.
 SELECT COUNT(*)                  AS ciudades_registradas,
        COUNT(poblacion_estimada) AS ciudades_con_poblacion,
        SUM(poblacion_estimada)   AS suma_poblacion_conocida
 FROM ciudad;
 
--- Pregunta 6 (apoyo B) · Cobertura por país: solo Colombia tiene ciudades
+-- Pregunta 6 (apoyo B) - Cobertura por país: solo Colombia tiene ciudades
 -- cargadas; Perú y Ecuador tienen divisiones pero ninguna ciudad registrada.
 SELECT p.nombre                                  AS pais,
        COUNT(DISTINCT d.id_departamento)         AS divisiones_registradas,
@@ -525,16 +520,15 @@ LEFT JOIN ciudad c  ON c.id_departamento = d.id_departamento
 GROUP BY p.id_pais, p.nombre
 ORDER BY p.nombre;
 
--- Interpretación (Pregunta 6)
---  1) La suma NO es la población de Colombia: solo suma las ciudades que
---     tienen el dato. De las ciudades registradas únicamente las diez del paso
---     C7 (y las dos ficticias del C9) tienen población; las demás son NULL
---     (desconocida, no cero). Además la carga solo trae ciudades «principales
---     de ejemplo», no los 1.122 municipios del país (ver data_geografia.sql).
---  2) Que un departamento (o un país) tenga cero ciudades registradas solo
---     significa que no se cargaron, no que no existan: Perú y Ecuador tienen
---     cero ciudades registradas y es evidente que tienen ciudades. La ausencia
---     de registros es ausencia de información, no ausencia del fenómeno.
+-- Análisis (Pregunta 6)
+--  1) La suma no es la población de Colombia. Solo suma las ciudades que
+--     tienen el dato: las diez del paso C7 y las dos inventadas del C9. Las
+--     demás están en NULL (no se conocen, no es que sean cero). Además la
+--     carga es solo una muestra de ciudades principales, no los 1.122
+--     municipios del país (lo dice el encabezado de data_geografia.sql).
+--  2) Tener cero ciudades registradas no quiere decir que no existan, solo
+--     que no se cargaron. Perú y Ecuador salen con cero y es obvio que tienen
+--     ciudades. Falta información, no falta la ciudad.
 
 
 -- =============================================================================
@@ -603,13 +597,13 @@ SELECT activo, COUNT(*) AS ciudades FROM ciudad GROUP BY activo ORDER BY activo 
 -- En una copia desechable de la base, retirar las ciudades de Colombia cuyo
 -- nombre comienza por «San» y cuya población es desconocida; documentar los
 -- registros afectados y restaurar la copia a su estado anterior.
--- Criterio: «San» es la palabra completa (patrón 'San %'), igual que en la
--- Pregunta 1; «Santa Marta» empieza por las letras «San» pero no es la palabra
--- «San», por eso no se retira (se muestra en la comprobación previa).
--- Todo ocurre en geografia_copia: la base geografia no se modifica.
+-- Criterio: igual que en la Pregunta 1, tomé «San» como palabra completa
+-- (patrón 'San %'). «Santa Marta» empieza con las letras «San» pero no es la
+-- palabra «San», así que no se retira; se ve en la consulta del paso 9.2.
+-- Todo pasa en geografia_copia, la base geografia no se toca.
 -- -----------------------------------------------------------------------------
 
--- Paso 9.1 · Crear la copia desechable (estructura, claves foráneas y datos).
+-- Paso 9.1 - Crear la copia desechable (estructura, claves foráneas y datos).
 DROP DATABASE IF EXISTS geografia_copia;
 CREATE DATABASE geografia_copia CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
@@ -638,7 +632,7 @@ USE geografia_copia;
 -- [ANTES] Estado de la copia
 SELECT COUNT(*) AS ciudades_en_la_copia FROM ciudad;
 
--- Paso 9.2 · Registros que cumplen la condición (candidatos) y su clasificación.
+-- Paso 9.2 - Registros que cumplen la condición (candidatos) y su clasificación.
 SELECT c.id_ciudad, c.codigo_divipola, c.nombre AS ciudad, d.nombre AS departamento,
        c.poblacion_estimada,
        CASE WHEN c.nombre LIKE 'San %' THEN 'Palabra San (se retira)'
@@ -651,7 +645,7 @@ WHERE p.codigo_iso2 = 'CO'
   AND c.poblacion_estimada IS NULL
 ORDER BY c.nombre;
 
--- Paso 9.3 · Respaldo de los registros que se van a retirar (para poder
+-- Paso 9.3 - Respaldo de los registros que se van a retirar (para poder
 -- documentarlos y restaurarlos).
 CREATE TABLE respaldo_ciudades_san AS
 SELECT c.*
@@ -664,7 +658,7 @@ WHERE p.codigo_iso2 = 'CO'
 
 SELECT * FROM respaldo_ciudades_san ORDER BY id_ciudad;
 
--- Paso 9.4 · Retirar las ciudades (solo en la copia).
+-- Paso 9.4 - Retirar las ciudades (solo en la copia).
 DELETE FROM ciudad
 WHERE id_ciudad IN (SELECT id_ciudad FROM respaldo_ciudades_san);
 
@@ -680,7 +674,7 @@ FROM ciudad c
 WHERE c.nombre LIKE 'San%'
 ORDER BY c.nombre;
 
--- Paso 9.5 · Restaurar la copia a su estado anterior.
+-- Paso 9.5 - Restaurar la copia a su estado anterior.
 INSERT INTO ciudad (id_ciudad, id_departamento, codigo_divipola, nombre,
                     poblacion_estimada, superficie_km2, activo, anio_referencia)
 SELECT id_ciudad, id_departamento, codigo_divipola, nombre,
@@ -708,13 +702,13 @@ FROM ciudad c
 WHERE c.nombre LIKE 'San%'
 ORDER BY c.nombre;
 
--- Paso 9.6 · La base de trabajo no se vio afectada en ningún momento.
+-- Paso 9.6 - La base de trabajo no se vio afectada en ningún momento.
 USE geografia;
 SELECT COUNT(*) AS ciudades_en_geografia FROM ciudad;
 
 
 -- =============================================================================
--- LIMPIEZA · Eliminar las copias auxiliares (ya no son necesarias)
+-- LIMPIEZA - Eliminar las copias auxiliares (ya no son necesarias)
 -- Ejecutar solo después de capturar las evidencias de C6, P3, P4 y P9.
 -- La base de trabajo geografia se conserva.
 -- =============================================================================

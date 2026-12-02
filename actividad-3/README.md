@@ -1,105 +1,99 @@
-# Actividad 3 · El territorio en datos
+# Actividad 3 - El territorio en datos
 
-**Bases de Datos · MySQL · Entrega individual en GitHub**
-
-## 1. Datos de la entrega
+Bases de Datos, MySQL. Entrega individual.
 
 | | |
 |---|---|
-| **Estudiante** | Luygy Ruben Vivas Moreno |
-| **Grupo** | **Grupo 04** |
-| **Integrantes del grupo** | Micolta Garces Jorge Ivan · Vivas Moreno Luygy Ruben · Estupiñan Valenzuela Erika Alexandra |
-| **Base de datos** | `geografia` (carga original del profesor: `data_geografia.sql`) |
-| **Motor** | MySQL 8.4.3 Community (Laragon), cliente con `utf8mb4` |
-| **Guía de la actividad** | <https://github.com/ProfeLucio/BD-2026-2/tree/main/actividad-3> |
+| Estudiante | Luygy Ruben Vivas Moreno |
+| Grupo | Grupo 04 |
+| Integrantes | Micolta Garces Jorge Ivan, Vivas Moreno Luygy Ruben, Estupiñan Valenzuela Erika Alexandra |
+| Base de datos | `geografia` (carga original del profesor: [data_geografia.sql](./data_geografia.sql)) |
+| Motor | MySQL 8.4.3 con Laragon, cliente `mysql` con `utf8mb4` |
+| Script completo | [actividad-3.sql](./actividad-3.sql) |
+| Guía de la actividad | <https://github.com/ProfeLucio/BD-2026-2/tree/main/actividad-3> |
 
-## 2. Contenido de esta carpeta
+En la carpeta `evidencias/` están las capturas. Cada una tiene el nombre del paso o la pregunta a la que pertenece y todas se listan en el índice de abajo.
 
-| Elemento | Qué es |
-|---|---|
-| [`actividad-3.sql`](./actividad-3.sql) | **Script completo** ejecutado: carga, preguntas 1 a 9 del Grupo 04 y pasos comunes C1 a C9, en el orden de la guía y con un comentario por bloque (`-- Paso común C1`, `-- Pregunta 1`, …). |
-| [`data_geografia.sql`](./data_geografia.sql) | Carga original entregada por el profesor, sin modificar. Elimina y recrea la base `geografia`. |
-| [`evidencias/`](./evidencias/) | Capturas de cada paso común y de cada pregunta (índice en la sección 6). |
+## Cómo lo corrí
 
-## 3. Cómo reproducir el trabajo
+Desde la carpeta `actividad-3`, con Laragon encendido:
 
 ```text
-cd actividad-3
 mysql -u root --default-character-set=utf8mb4 --table
-mysql> SOURCE data_geografia.sql;     -- Paso 0: carga original (recrea la base geografia)
-mysql> SOURCE actividad-3.sql;        -- o ejecutar el script bloque por bloque
+mysql> SOURCE data_geografia.sql;
+mysql> SOURCE actividad-3.sql;
 ```
 
-En HeidiSQL o Workbench se carga `data_geografia.sql` como archivo SQL y luego se ejecuta `actividad-3.sql` bloque por bloque. Las comprobaciones están marcadas con `[ANTES]`, `[DESPUÉS]` y `[CONTROL]` dentro del script.
+Para las capturas no corrí todo de una vez. Fui copiando el script bloque por bloque en el cliente, en el mismo orden que pide la guía, y tomé una captura del resultado de cada bloque. Dentro del script, los bloques de revisión están marcados con `[ANTES]`, `[DESPUÉS]` y `[CONTROL]`.
 
-## 4. Orden de trabajo seguido
+Orden que seguí:
 
-1. **Paso 0** · Importar `data_geografia.sql` y dejar una copia sin cambios de la carga original (`geografia_original`).
-2. **Check-in (27 de noviembre)** · Pregunta 1, Pregunta 2 y Paso común **C1**.
-3. **Preguntas 3 y 4** sobre la carga original (en la copia sin cambios).
-4. **Pasos comunes C2 a C9.**
-5. **Preguntas 5 y 6** (análisis después de la preparación común).
-6. **Preguntas 7, 8 y 9** (mantenimiento; la 9 en una copia desechable).
+1. Paso 0: cargar `data_geografia.sql` y dejar una copia sin cambios.
+2. Check-in del 27 de noviembre: preguntas 1 y 2 y paso común C1.
+3. Preguntas 3 y 4, sobre la copia sin cambios.
+4. Pasos comunes C2 a C9.
+5. Preguntas 5 y 6.
+6. Preguntas 7, 8 y 9.
 
-## 5. Decisiones de diseño y criterios
+## Decisiones que tomé
 
-**Atributos nuevos de la tabla `ciudad`** (la guía no fija los nombres):
+**Columnas nuevas de `ciudad`.** La guía no fija los nombres, así que usé estos:
 
-| Paso | Atributo | Tipo y restricciones | Por qué |
+| Paso | Columna | Definición | Motivo |
 |---|---|---|---|
-| C1 | `poblacion_estimada` | `INT UNSIGNED NULL` + `CHECK (poblacion_estimada >= 0)` | Entero sin negativos; `NULL` = población desconocida. |
-| C2 | `superficie_km2` | `DECIMAL(10,2) NULL` + `CHECK (superficie_km2 > 0)` | Exactamente dos decimales; si se conoce, mayor que cero; `NULL` = desconocida. |
-| C3 | `activo` | `BOOLEAN NOT NULL DEFAULT TRUE` | Las ciudades existentes y las nuevas quedan activas (`1`). |
-| C4 | `anio_referencia` | `YEAR NULL` | Un año de cuatro cifras; `NULL` si se desconoce. |
-| C5 | `nombre` | `VARCHAR(200) NOT NULL` | Se amplía de 160 a 200 y se vuelve a declarar `NOT NULL` para no perder la restricción. |
-| C6 | `departamento.observaciones` | `VARCHAR(250) NULL` | Atributo temporal: se crea, se comprueba y se elimina. |
+| C1 | `poblacion_estimada` | `INT UNSIGNED NULL` y `CHECK (poblacion_estimada >= 0)` | Entero sin negativos; NULL cuando no se conoce. |
+| C2 | `superficie_km2` | `DECIMAL(10,2) NULL` y `CHECK (superficie_km2 > 0)` | Dos decimales exactos; si hay dato tiene que ser mayor que cero. |
+| C3 | `activo` | `BOOLEAN NOT NULL DEFAULT TRUE` | Las ciudades que ya existen y las nuevas quedan activas. |
+| C4 | `anio_referencia` | `YEAR NULL` | Año de cuatro cifras; NULL si no se conoce. |
+| C5 | `nombre` | `VARCHAR(200) NOT NULL` | Pasa de 160 a 200 caracteres y repito el `NOT NULL` para no perderlo. |
+| C6 | `departamento.observaciones` | `VARCHAR(250) NULL` | Es temporal: la creo, la reviso y la borro. |
 
-**Criterios que aplican a todo el trabajo**
+**Criterios que usé en todo el trabajo**
 
-- **`NULL` es «desconocido», nunca `0`.** Por eso se usa `COUNT(columna)` para contar solo los datos conocidos, `IS NULL` para filtrar los desconocidos y `SUM`/`MAX`/`MIN`, que ignoran los `NULL`.
-- **Palabra completa en «Isla» y «San».** En la Pregunta 1 y en la Pregunta 9 se interpreta que el enunciado habla de la *palabra* («Isla», «San») y no de cualquier texto que empiece o contenga esas letras. Para eso se compara contra el nombre rodeado de espacios (`CONCAT(' ', nombre, ' ') LIKE '% Isla %'`, o `'San %'` para el inicio). Cada una trae una consulta de comprobación que muestra qué coincidencias de la subcadena se descartaron y por qué.
-- **Preguntas 3 y 4 sobre la carga original.** Antes de aplicar C1 se crea `geografia_original` con `CREATE TABLE … LIKE` + `INSERT … SELECT`. Es la «copia local sin cambios» que permite la guía, y evita recargar el script.
-- **Datos ficticios.** «Zona de Pruebas», «Puerto Laboratorio» y «Villa Ensayo» (pasos C8 y C9) son ficticios. Como la Zona de Pruebas se registra como una división de Colombia, aparece en las Preguntas 5 y 6.
+- NULL quiere decir que el dato no se conoce, nunca lo trato como 0. Por eso uso `COUNT(columna)` para contar solo lo que sí tiene dato, `IS NULL` para buscar lo desconocido y dejo que `SUM`, `MAX` y `MIN` ignoren los NULL.
+- «Isla» y «San» las interpreté como palabra completa, no como cualquier texto que tenga esas letras. Para eso comparo el nombre con un espacio al principio y al final (`CONCAT(' ', nombre, ' ') LIKE '% Isla %'`, y `'San %'` para el inicio). En las dos preguntas dejé una consulta extra que muestra qué se descartó, por si se prefiere la lectura más amplia.
+- Las preguntas 3 y 4 piden la carga original. Antes de aplicar C1 hice una copia (`geografia_original`) con `CREATE TABLE ... LIKE` e `INSERT ... SELECT`, así no tuve que volver a cargar el script del profesor.
+- «Zona de Pruebas», «Puerto Laboratorio» y «Villa Ensayo» (pasos C8 y C9) son datos inventados que pide la guía. Como la Zona de Pruebas queda dentro de Colombia, aparece en las preguntas 5 y 6.
 
-## 6. Índice de evidencias
-
-Todas las capturas están en [`evidencias/`](./evidencias/) y muestran el resultado tal como lo devuelve MySQL.
+## Índice de evidencias
 
 | Paso o pregunta | Qué muestra | Archivo |
 |---|---|---|
-| Paso 0 | Versión de MySQL, conteos de la carga original y de la copia sin cambios | `00_paso0-carga-y-copia.png` |
-| **Pregunta 1** | Países y territorios con la palabra «Isla» | `01_pregunta-01.png` |
-| Pregunta 1 (comprobación) | Las 21 coincidencias de `%Isla%` clasificadas | `01b_pregunta-01-comprobacion.png` |
-| **Pregunta 2** | Ficha geográfica de Buenaventura | `02_pregunta-02.png` |
-| **Paso C1** | `DESCRIBE` antes y después, restricción y estado de los datos | `03_paso-C1.png` |
-| **Pregunta 3** | Divisiones de Colombia sin ciudades (resultado vacío) | `04_pregunta-03.png` |
-| Pregunta 3 (comprobación) | Por qué el resultado está vacío | `04b_pregunta-03-comprobacion.png` |
-| **Pregunta 4** | Países, divisiones y ciudades por continente | `05_pregunta-04.png` |
-| Pregunta 4 (comprobación) | Conteo inflado sin `DISTINCT` | `05b_pregunta-04-comprobacion.png` |
-| **Paso C2** | Superficie: antes, después y restricción | `06_paso-C2.png` |
-| **Paso C3** | Activo: antes, después y estado de los registros | `07_paso-C3.png` |
-| **Paso C4** | Año de referencia: antes, después | `08_paso-C4.png` |
-| **Paso C5** | Longitud de `nombre`: antes, después, índice único y datos | `09_paso-C5.png` |
-| **Paso C6** | Columna temporal creada, eliminada y datos intactos | `10_paso-C6.png` |
-| **Paso C7** | Las diez ciudades antes y después, y control | `11_paso-C7.png` |
-| **Paso C8** | Registro «Zona de Pruebas» antes y después | `12_paso-C8.png` |
-| **Paso C9** | Las dos ciudades ficticias y el conteo | `13_paso-C9.png` |
-| **Pregunta 5** | Mayor y menor población por departamento | `14_pregunta-05.png` |
-| **Pregunta 6** | Ciudades, población conocida y suma por departamento | `15_pregunta-06.png` |
-| Pregunta 6 (apoyo) | Totales de Colombia y cobertura por país | `15b_pregunta-06-apoyo.png` |
-| **Pregunta 7** | Antioquia antes y después de desactivar | `16_pregunta-07.png` |
-| **Pregunta 8** | Antioquia antes y después de reactivar | `17_pregunta-08.png` |
-| **Pregunta 9** (1/3) | Copia creada, candidatas y respaldo | `18a_pregunta-09-antes.png` |
-| **Pregunta 9** (2/3) | Registros afectados después del `DELETE` | `18b_pregunta-09-delete.png` |
-| **Pregunta 9** (3/3) | Restauración y comparación con la base original | `18c_pregunta-09-restauracion.png` |
+| Paso 0 | Versión de MySQL y conteos de la carga y de la copia | `00_paso0-carga-y-copia.png` |
+| Pregunta 1 | Países y territorios con la palabra «Isla» | `01_pregunta-01.png` |
+| Pregunta 1, extra | Las 21 coincidencias de `%Isla%` clasificadas | `01b_pregunta-01-comprobacion.png` |
+| Pregunta 2 | Ficha de Buenaventura | `02_pregunta-02.png` |
+| Paso C1 | `DESCRIBE` antes y después, restricción y conteo | `03_paso-C1.png` |
+| Pregunta 3 | Divisiones de Colombia sin ciudades (sale vacío) | `04_pregunta-03.png` |
+| Pregunta 3, extra | Por qué sale vacío | `04b_pregunta-03-comprobacion.png` |
+| Pregunta 4 | Países, divisiones y ciudades por continente | `05_pregunta-04.png` |
+| Pregunta 4, extra | El conteo inflado sin `DISTINCT` | `05b_pregunta-04-comprobacion.png` |
+| Paso C2 | Superficie: antes, después y restricción | `06_paso-C2.png` |
+| Paso C3 | Activo: antes, después y conteo | `07_paso-C3.png` |
+| Paso C4 | Año de referencia: antes y después | `08_paso-C4.png` |
+| Paso C5 | Longitud de `nombre`: antes, después, índice y datos | `09_paso-C5.png` |
+| Paso C6 (1/2) | Columna temporal antes y después de crearla | `10a_paso-C6-crear.png` |
+| Paso C6 (2/2) | Columna eliminada y datos sin cambios | `10b_paso-C6-eliminar.png` |
+| Paso C7 (1/2) | Las diez ciudades antes y el `UPDATE` | `11a_paso-C7-antes.png` |
+| Paso C7 (2/2) | Las diez ciudades después y el control | `11b_paso-C7-despues.png` |
+| Paso C8 | Registro «Zona de Pruebas» | `12_paso-C8.png` |
+| Paso C9 | Las dos ciudades nuevas y el conteo | `13_paso-C9.png` |
+| Pregunta 5 | Mayor y menor población por departamento | `14_pregunta-05.png` |
+| Pregunta 6 | Ciudades, población conocida y suma por departamento | `15_pregunta-06.png` |
+| Pregunta 6, apoyo | Totales de Colombia y cobertura por país | `15b_pregunta-06-apoyo.png` |
+| Pregunta 7 | Antioquia antes y después de desactivar | `16_pregunta-07.png` |
+| Pregunta 8 | Antioquia antes y después de reactivar | `17_pregunta-08.png` |
+| Pregunta 9 (1/3) | Copia creada, candidatas y respaldo | `18a_pregunta-09-antes.png` |
+| Pregunta 9 (2/3) | La copia después del `DELETE`: 48 ciudades y solo queda Santa Marta | `18b_pregunta-09-delete.png` |
+| Pregunta 9 (3/3) | Restauración y comparación con `geografia` | `18c_pregunta-09-restauracion.png` |
 
 ---
 
-## 7. Paso 0 · Carga original y copia sin cambios
+## Paso 0 - Carga original y copia sin cambios
 
 ![Paso 0](evidencias/00_paso0-carga-y-copia.png)
 
-Se importa `data_geografia.sql`, que deja la base `geografia` con cuatro tablas: `continente`, `pais`, `departamento` (divisiones administrativas) y `ciudad`. Se comprueba la versión y el volumen de datos:
+Importé `data_geografia.sql`, que deja la base `geografia` con cuatro tablas: `continente`, `pais`, `departamento` (las divisiones administrativas) y `ciudad`. Después revisé la versión y cuántos registros hay:
 
 ```sql
 SELECT VERSION() AS version_mysql, DATABASE() AS base_en_uso;
@@ -114,17 +108,17 @@ SELECT (SELECT COUNT(*) FROM continente)   AS continentes,
 |---:|---:|---:|---:|
 | 6 | 249 | 82 | 48 |
 
-La copia `geografia_original` se crea **antes de C1** y devuelve los mismos cuatro conteos (6 · 249 · 82 · 48). Se usa solo para las preguntas 3 y 4 y para comprobar el paso C6.
+Antes de tocar nada hice la copia `geografia_original`, que da los mismos cuatro números (6, 249, 82, 48). La uso en las preguntas 3 y 4 y para comprobar el paso C6.
 
 ---
 
-## 8. Check-in y consultas sobre la carga original
+## Check-in: preguntas 1 y 2 y paso C1
 
-### Pregunta 1 · Países y territorios con la palabra «Isla»
+### Pregunta 1 - Países y territorios con la palabra «Isla»
 
 ![Pregunta 1](evidencias/01_pregunta-01.png)
 
-**Solución.** Se busca la palabra completa «Isla». Al rodear el nombre con espacios, el patrón `'% Isla %'` solo coincide con la palabra aislada y no con «Islas …» ni con «Islandia».
+Busqué la palabra completa. Si le pongo un espacio a cada lado al nombre, el patrón `'% Isla %'` solo encuentra «Isla» como palabra y no «Islas ...» ni «Islandia».
 
 ```sql
 SELECT nombre AS pais_o_territorio,
@@ -142,9 +136,9 @@ ORDER BY nombre;
 | Isla de Navidad | CX | CXR |
 | Isla Norfolk | NF | NFK |
 
-**Comprobación.** Con el patrón ingenuo `LIKE '%Isla%'` se obtienen **21** nombres; esta consulta los clasifica:
+Para ver qué estaba descartando hice otra consulta con el patrón simple `%Isla%`, que trae 21 nombres:
 
-![Pregunta 1, comprobación](evidencias/01b_pregunta-01-comprobacion.png)
+![Pregunta 1, extra](evidencias/01b_pregunta-01-comprobacion.png)
 
 ```sql
 SELECT nombre AS pais_o_territorio,
@@ -158,13 +152,13 @@ WHERE nombre LIKE '%Isla%'
 ORDER BY clasificacion, nombre;
 ```
 
-**Interpretación.** De las 21 coincidencias de la cadena «Isla», **4** contienen la palabra «Isla», **16** son «Islas …» (plural) y **1** es «Islandia», que solo contiene esas letras dentro de otra palabra. Si el grupo prefiriera la lectura amplia, bastaría reemplazar el filtro por `nombre LIKE '%Isla%'`.
+De los 21, cuatro tienen la palabra «Isla», dieciséis son «Islas ...» (plural) y uno es «Islandia». Si se quisiera la lectura amplia, bastaría con cambiar el filtro por `nombre LIKE '%Isla%'`.
 
-### Pregunta 2 · Ficha geográfica de Buenaventura
+### Pregunta 2 - Ficha geográfica de Buenaventura
 
 ![Pregunta 2](evidencias/02_pregunta-02.png)
 
-**Solución.** La jerarquía es ciudad → departamento → país → continente, así que se encadenan tres `JOIN` por las claves foráneas.
+La jerarquía va ciudad, departamento, país y continente, así que encadené tres `JOIN` usando las llaves foráneas.
 
 ```sql
 SELECT c.nombre          AS ciudad,
@@ -183,24 +177,24 @@ WHERE c.nombre = 'Buenaventura';
 |---|---|---|---|---|
 | Buenaventura | 76109 | Valle del Cauca | Colombia | América |
 
-### Paso común C1 · Población estimada
+### Paso común C1 - Población estimada
 
 ![Paso C1](evidencias/03_paso-C1.png)
 
-**Solución.** `UNSIGNED` impide negativos y `NULL` permite el dato desconocido. Además se declara la restricción `CHECK` para que la regla «mayor o igual a cero» quede explícita y con nombre.
+`UNSIGNED` evita los negativos y `NULL` deja guardar el caso en que no se conoce la población. Además puse un `CHECK` con nombre para que la regla «mayor o igual a cero» quede escrita en la tabla.
 
 ```sql
 DESCRIBE ciudad;
 
 ALTER TABLE ciudad
   ADD COLUMN poblacion_estimada INT UNSIGNED NULL
-      COMMENT 'Población estimada en habitantes; NULL = desconocida',
+      COMMENT 'Poblacion estimada en habitantes; NULL = desconocida',
   ADD CONSTRAINT chk_ciudad_poblacion CHECK (poblacion_estimada >= 0);
 
 DESCRIBE ciudad;
 ```
 
-**Comprobación.** Antes, `ciudad` tenía 4 atributos; después aparece `poblacion_estimada | int unsigned | YES | NULL`. La restricción quedó registrada y las 48 ciudades existentes quedan con población desconocida (0 con valor), no en cero:
+Antes la tabla tenía 4 columnas; después aparece `poblacion_estimada | int unsigned | YES | NULL`. Para revisar que la restricción quedó y que las ciudades que ya existían no quedaron en cero:
 
 ```sql
 SELECT CONSTRAINT_NAME, CHECK_CLAUSE
@@ -212,29 +206,23 @@ SELECT COUNT(*) AS ciudades, COUNT(poblacion_estimada) AS con_poblacion_conocida
 FROM ciudad;
 ```
 
-| CONSTRAINT_NAME | CHECK_CLAUSE |
-|---|---|
-| chk_ciudad_poblacion | (`poblacion_estimada` >= 0) |
-
-| ciudades | con_poblacion_conocida |
-|---:|---:|
-| 48 | 0 |
+La restricción sale como `chk_ciudad_poblacion | (poblacion_estimada >= 0)` y el conteo da 48 ciudades y 0 con población conocida: las 48 quedan en NULL, no en 0.
 
 ---
 
-## 9. Preguntas 3 y 4 · Sobre la carga original
+## Preguntas 3 y 4 - Sobre la carga original
 
-Se ejecutan en `geografia_original` (copia sin cambios), como pide la guía.
+Estas dos las corrí en la copia sin cambios:
 
 ```sql
 USE geografia_original;
 ```
 
-### Pregunta 3 · Divisiones de Colombia sin ciudades registradas
+### Pregunta 3 - Divisiones de Colombia sin ciudades registradas
 
 ![Pregunta 3](evidencias/04_pregunta-03.png)
 
-**Solución.** `LEFT JOIN` conserva todas las divisiones; las que no encuentran ciudad quedan con `c.id_ciudad` en `NULL`, y ese `NULL` es lo que se filtra (anti-join).
+Con `LEFT JOIN` no se pierde ninguna división. Las que no tienen ciudad quedan con `c.id_ciudad` en NULL y ese NULL es lo que filtro.
 
 ```sql
 SELECT d.id_departamento,
@@ -249,9 +237,9 @@ WHERE p.codigo_iso2 = 'CO'
 ORDER BY d.nombre;
 ```
 
-**Resultado: `Empty set` (0 filas).** No es un error de la consulta; lo respalda esta comprobación:
+El resultado es `Empty set`. No es un error: simplemente no hay divisiones de Colombia sin ciudades. Para estar seguro lo comprobé contando las ciudades de cada división:
 
-![Pregunta 3, comprobación](evidencias/04b_pregunta-03-comprobacion.png)
+![Pregunta 3, extra](evidencias/04b_pregunta-03-comprobacion.png)
 
 ```sql
 SELECT COUNT(*)  AS divisiones_colombia,
@@ -270,19 +258,19 @@ FROM (SELECT d.id_departamento, COUNT(c.id_ciudad) AS n
 |---:|---:|---:|---:|
 | 33 | 0 | 1 | 4 |
 
-**Interpretación.** En la carga original las 33 divisiones de Colombia tienen entre 1 y 4 ciudades registradas, así que ninguna queda sin ciudades.
+Las 33 divisiones tienen entre 1 y 4 ciudades, por eso la consulta no devuelve filas.
 
-### Pregunta 4 · Países, divisiones y ciudades por continente
+### Pregunta 4 - Países, divisiones y ciudades por continente
 
 ![Pregunta 4](evidencias/05_pregunta-04.png)
 
-**Solución.** Al encadenar `JOIN`, cada país se repite por cada una de sus divisiones y cada división por cada una de sus ciudades. Por eso se cuenta con `COUNT(DISTINCT id)`. Los `LEFT JOIN` conservan los continentes y países que no tienen niveles inferiores.
+Al encadenar los `JOIN`, cada país se repite por cada una de sus divisiones y cada división por cada ciudad. Por eso cuento con `COUNT(DISTINCT id)`. Los `LEFT JOIN` son para no perder los continentes y países que no tienen divisiones ni ciudades.
 
 ```sql
-SELECT co.nombre                        AS continente,
-       COUNT(DISTINCT p.id_pais)        AS paises_y_territorios,
+SELECT co.nombre                         AS continente,
+       COUNT(DISTINCT p.id_pais)         AS paises_y_territorios,
        COUNT(DISTINCT d.id_departamento) AS divisiones_administrativas,
-       COUNT(DISTINCT c.id_ciudad)      AS ciudades
+       COUNT(DISTINCT c.id_ciudad)       AS ciudades
 FROM continente co
 LEFT JOIN pais p         ON p.id_continente   = co.id_continente
 LEFT JOIN departamento d ON d.id_pais         = p.id_pais
@@ -300,11 +288,11 @@ ORDER BY co.id_continente;
 | Oceanía | 26 | 0 | 0 |
 | Antártida | 5 | 0 | 0 |
 
-**Interpretación.** Las columnas suman 249 países y territorios, 82 divisiones y 48 ciudades, que son exactamente los totales del Paso 0: no hay conteos duplicados. Solo América tiene divisiones y ciudades porque la carga incluye divisiones únicamente de Colombia, Perú y Ecuador, y ciudades solo de Colombia.
+Las columnas suman 249, 82 y 48, que son los mismos totales del paso 0, o sea que nada se contó dos veces. Solo América tiene divisiones y ciudades porque la carga trae divisiones de Colombia, Perú y Ecuador y ciudades solo de Colombia.
 
-**Comprobación.** Sin `DISTINCT`, América aparecería con 149 países en lugar de 55, porque cada país se repite una vez por cada fila de sus divisiones y ciudades (48 filas de Colombia + 25 de Perú + 24 de Ecuador + 52 países sin divisiones = 149).
+Para ver lo que pasaba sin `DISTINCT` hice esta otra consulta:
 
-![Pregunta 4, comprobación](evidencias/05b_pregunta-04-comprobacion.png)
+![Pregunta 4, extra](evidencias/05b_pregunta-04-comprobacion.png)
 
 ```sql
 SELECT co.nombre                 AS continente,
@@ -318,19 +306,19 @@ GROUP BY co.id_continente, co.nombre
 ORDER BY co.id_continente;
 ```
 
-Al terminar se vuelve a la base de trabajo con `USE geografia;`.
+América sale con 149 países sin `DISTINCT` en lugar de 55. Son 48 filas de Colombia, 25 de Perú, 24 de Ecuador y 52 países sin divisiones. Después de esto volví a la base de trabajo con `USE geografia;`.
 
 ---
 
-## 10. Preparación común · Pasos C2 a C9
+## Pasos comunes C2 a C9
 
-En cada paso se muestra el estado **antes**, el `ALTER`/`INSERT`/`UPDATE` y el estado **después**.
+En cada paso miré cómo estaba la tabla antes, hice el cambio y volví a mirar.
 
-### Paso común C2 · Superficie en km²
+### Paso C2 - Superficie en km²
 
 ![Paso C2](evidencias/06_paso-C2.png)
 
-`DECIMAL(10,2)` guarda exactamente dos decimales (hasta 99 999 999,99 km²). `NULL` permite la superficie desconocida; si hay valor, el `CHECK` exige que sea mayor que cero.
+`DECIMAL(10,2)` guarda dos decimales exactos. Admite NULL cuando no se conoce y, si hay valor, el `CHECK` obliga a que sea mayor que cero.
 
 ```sql
 ALTER TABLE ciudad
@@ -339,13 +327,13 @@ ALTER TABLE ciudad
   ADD CONSTRAINT chk_ciudad_superficie CHECK (superficie_km2 > 0);
 ```
 
-**Comprobación.** `DESCRIBE ciudad` pasa de 5 a 6 atributos (`superficie_km2 | decimal(10,2) | YES | NULL`) y `CHECK_CONSTRAINTS` muestra `chk_ciudad_superficie → (`superficie_km2` > 0)`.
+`DESCRIBE ciudad` pasa de 5 a 6 columnas (`superficie_km2 | decimal(10,2) | YES | NULL`) y `CHECK_CONSTRAINTS` muestra `chk_ciudad_superficie` con `(superficie_km2 > 0)`.
 
-### Paso común C3 · Activo / inactivo
+### Paso C3 - Activo o inactivo
 
 ![Paso C3](evidencias/07_paso-C3.png)
 
-`BOOLEAN` (sinónimo de `TINYINT(1)`) con `NOT NULL DEFAULT TRUE`. Al agregar una columna con valor por defecto, MySQL lo asigna también a las filas que ya existían, por lo que todas quedan activas; las filas nuevas toman el mismo valor si no se indica otro.
+`BOOLEAN` (que en MySQL es un `TINYINT(1)`) con `NOT NULL DEFAULT TRUE`. Al agregar una columna con valor por defecto, MySQL también se lo pone a las filas que ya existían, así que todas quedan activas.
 
 ```sql
 ALTER TABLE ciudad
@@ -354,76 +342,74 @@ ALTER TABLE ciudad
 
 SELECT activo, COUNT(*) AS ciudades
 FROM ciudad
-GROUP BY activo;
+GROUP BY activo
+ORDER BY activo DESC;
 ```
 
 | activo | ciudades |
 |---:|---:|
 | 1 | 48 |
 
-### Paso común C4 · Año de referencia
+### Paso C4 - Año de referencia
 
 ![Paso C4](evidencias/08_paso-C4.png)
-
-`YEAR` guarda un año de cuatro cifras y admite `NULL` cuando se desconoce.
 
 ```sql
 ALTER TABLE ciudad
   ADD COLUMN anio_referencia YEAR NULL
-      COMMENT 'Año de referencia de las estimaciones; NULL = desconocido';
+      COMMENT 'Anio de referencia de las estimaciones; NULL = desconocido';
 ```
 
-**Comprobación.** Aparece `anio_referencia | year | YES | NULL`; las 48 ciudades quedan con el año sin valor (`con_anio_de_referencia = 0`).
+Sale `anio_referencia | year | YES | NULL` y las 48 ciudades quedan con el año sin valor (`con_anio_de_referencia = 0`).
 
-### Paso común C5 · Nombre de la ciudad a 200 caracteres
+### Paso C5 - Nombre de la ciudad a 200 caracteres
 
 ![Paso C5](evidencias/09_paso-C5.png)
 
-`MODIFY COLUMN` redefine toda la columna, así que hay que volver a declarar `NOT NULL`; si no, la restricción se perdería. El juego de caracteres y la comparación (`utf8mb4_unicode_ci`) se heredan de la tabla y no cambian.
+`MODIFY COLUMN` redefine toda la columna, así que tengo que escribir otra vez el `NOT NULL`; si no, la columna dejaría de ser obligatoria. El juego de caracteres y la collation (`utf8mb4_unicode_ci`) los hereda de la tabla.
 
 ```sql
 ALTER TABLE ciudad
   MODIFY COLUMN nombre VARCHAR(200) NOT NULL;
 ```
 
-**Comprobación.** `information_schema` confirma el cambio y que se conservan las restricciones:
+Con `information_schema` revisé la columna antes y después:
 
 | | COLUMN_TYPE | longitud_maxima | IS_NULLABLE | COLLATION_NAME |
 |---|---|---:|---|---|
 | Antes | varchar(160) | 160 | NO | utf8mb4_unicode_ci |
 | Después | varchar(200) | 200 | NO | utf8mb4_unicode_ci |
 
-La clave única `uk_ciudad_depto_nombre (id_departamento, nombre)` sigue intacta y las 48 ciudades conservan su nombre (`nombres_no_nulos = 48`).
+La clave única `uk_ciudad_depto_nombre (id_departamento, nombre)` sigue igual y las 48 ciudades conservan su nombre (`nombres_no_nulos = 48`).
 
-### Paso común C6 · Atributo temporal en departamento
+### Paso C6 - Atributo temporal en departamento
 
-![Paso C6](evidencias/10_paso-C6.png)
+Creé `observaciones`, comprobé que existía y la eliminé. Para demostrar que no se perdió ningún dato comparé `departamento` contra la copia `geografia_original`.
 
-Se crea `observaciones`, se comprueba que existe y se elimina. Para demostrar que no se perdió ningún dato se compara `departamento` contra la copia sin cambios.
+![Paso C6, crear](evidencias/10a_paso-C6-crear.png)
 
 ```sql
 ALTER TABLE departamento
   ADD COLUMN observaciones VARCHAR(250) NULL
       COMMENT 'Atributo temporal (se elimina en este mismo paso)';
+```
 
+Después de crearla, `DESCRIBE departamento` muestra `observaciones | varchar(250) | YES` y `information_schema` confirma la longitud de 250.
+
+![Paso C6, eliminar](evidencias/10b_paso-C6-eliminar.png)
+
+```sql
 ALTER TABLE departamento
   DROP COLUMN observaciones;
 ```
 
-| | Resultado |
-|---|---|
-| Después de crear | `DESCRIBE departamento` muestra `observaciones \| varchar(250) \| YES`; `information_schema` confirma longitud 250 |
-| Después de eliminar | `DESCRIBE departamento` vuelve a mostrar los 6 atributos originales |
-| Datos | `divisiones_despues = 82`, `divisiones_en_copia_original = 82`, `filas_perdidas_o_distintas = 0` |
+Después de eliminarla, `DESCRIBE departamento` vuelve a mostrar las 6 columnas originales. La comparación da `divisiones_despues = 82`, `divisiones_en_copia_original = 82` y `filas_perdidas_o_distintas = 0`.
 
-### Paso común C7 · Diez ciudades con población y superficie
+### Paso C7 - Diez ciudades con población y superficie
 
-![Paso C7](evidencias/11_paso-C7.png)
+Usé un solo `UPDATE` con `CASE` según el código DIVIPOLA, y un `WHERE` que limita el cambio a esos diez códigos para no tocar las demás ciudades. Año de referencia: 2026. El script completo está en el bloque «Paso común C7» de [actividad-3.sql](./actividad-3.sql); aquí va el `UPDATE`:
 
-Una sola sentencia `UPDATE` con `CASE` por código DIVIPOLA asigna población y superficie a cada ciudad. El `WHERE` limita el cambio exactamente a esos diez códigos, de modo que las demás ciudades no se modifican. Año de referencia: 2026.
-
-<details>
-<summary>Ver el UPDATE completo</summary>
+![Paso C7, antes](evidencias/11a_paso-C7-antes.png)
 
 ```sql
 UPDATE ciudad
@@ -455,9 +441,9 @@ SET poblacion_estimada = CASE codigo_divipola
 WHERE codigo_divipola IN ('05001','05088','76001','76109','76520','76834','27001','19001','52001','52356');
 ```
 
-</details>
+Antes del `UPDATE` las diez ciudades tenían NULL en población, superficie y año. Después quedaron así:
 
-**Antes.** Las diez ciudades tienen `NULL` en población, superficie y año. **Después:**
+![Paso C7, después](evidencias/11b_paso-C7-despues.png)
 
 | codigo_divipola | nombre | poblacion_estimada | superficie_km2 | anio_referencia |
 |---|---|---:|---:|---:|
@@ -472,13 +458,13 @@ WHERE codigo_divipola IN ('05001','05088','76001','76109','76520','76834','27001
 | 76520 | Palmira | 350000 | 1160.00 | 2026 |
 | 76834 | Tuluá | 210000 | 910.00 | 2026 |
 
-**Control.** De 48 ciudades solo 10 tienen población, superficie y año (`con_poblacion = con_superficie = con_anio_de_referencia = 10`); las otras 38 siguen sin datos.
+Para controlar que no se tocó nada más: de las 48 ciudades solo 10 tienen población, superficie y año; las otras 38 siguen en NULL.
 
-### Paso común C8 · «Zona de Pruebas»
+### Paso C8 - «Zona de Pruebas»
 
 ![Paso C8](evidencias/12_paso-C8.png)
 
-El país se obtiene con una subconsulta (`codigo_iso2 = 'CO'`) para no escribir su identificador a mano. El código local queda en `NULL`.
+El país lo saco con una subconsulta (`codigo_iso2 = 'CO'`) para no escribir su id a mano. El código local queda en NULL.
 
 ```sql
 INSERT INTO departamento (id_pais, codigo_iso3166_2, codigo_local, nombre, tipo)
@@ -492,11 +478,11 @@ VALUES ((SELECT id_pais FROM pais WHERE codigo_iso2 = 'CO'),
 
 Las divisiones de Colombia pasan de 33 a 34.
 
-### Paso común C9 · Puerto Laboratorio y Villa Ensayo
+### Paso C9 - Puerto Laboratorio y Villa Ensayo
 
 ![Paso C9](evidencias/13_paso-C9.png)
 
-Las dos ciudades se asocian a la Zona de Pruebas por su código `CO-ZPR`. `codigo_divipola` queda en `NULL` y `activo` no se indica: toma el valor por defecto definido en C3.
+Las dos ciudades se asocian a la Zona de Pruebas buscándola por su código `CO-ZPR`. No les pongo `codigo_divipola` (queda en NULL) y no indico `activo`, porque toma el valor por defecto que definí en C3.
 
 ```sql
 INSERT INTO ciudad (id_departamento, codigo_divipola, nombre,
@@ -516,13 +502,13 @@ Las ciudades pasan de 48 a 50.
 
 ---
 
-## 11. Consultas de análisis después de la preparación común
+## Preguntas 5 y 6 - Análisis
 
-### Pregunta 5 · Mayor y menor población conocida por departamento
+### Pregunta 5 - Mayor y menor población conocida por departamento
 
 ![Pregunta 5](evidencias/14_pregunta-05.png)
 
-**Solución.** Se descartan las ciudades con población `NULL` (un dato desconocido no es un mínimo de cero) y se agrupa por departamento. Los departamentos sin ninguna estimación no aparecen, tal como pide el enunciado («con estimaciones disponibles»).
+Filtro las ciudades que tienen la población en NULL, porque un dato que no se conoce no puede contar como un mínimo de cero. Así, los departamentos que no tienen ninguna estimación no aparecen, que es lo que pide el enunciado.
 
 ```sql
 SELECT d.nombre                    AS departamento,
@@ -545,13 +531,13 @@ ORDER BY d.nombre;
 | Valle del Cauca | 4 | 2200000 | 210000 |
 | Zona de Pruebas | 2 | 12000 | 8000 |
 
-**Interpretación.** Solo 6 de las 34 divisiones de Colombia tienen estimaciones. En Cauca y Chocó hay una única ciudad con dato, por eso su mayor y su menor población coinciden. La Zona de Pruebas aparece porque el paso C8 la registró como división de Colombia (es un dato ficticio).
+Solo 6 de las 34 divisiones de Colombia tienen estimaciones. En Cauca y Chocó hay una sola ciudad con dato, por eso el mayor y el menor son el mismo número. La Zona de Pruebas sale porque en C8 la registré como división de Colombia.
 
-### Pregunta 6 · Ciudades, población conocida y suma por departamento
+### Pregunta 6 - Ciudades, población conocida y suma por departamento
 
 ![Pregunta 6](evidencias/15_pregunta-06.png)
 
-**Solución.** `LEFT JOIN` conserva todas las divisiones de Colombia. `COUNT(c.id_ciudad)` cuenta las ciudades registradas y `COUNT(c.poblacion_estimada)` solo las que tienen población conocida (ignora los `NULL`). `SUM` devuelve `NULL` y no `0` cuando ninguna ciudad tiene dato, así se distingue «población desconocida» de «población cero».
+Con `LEFT JOIN` me quedan todas las divisiones de Colombia. `COUNT(c.id_ciudad)` cuenta las ciudades registradas y `COUNT(c.poblacion_estimada)` solo las que tienen población, porque `COUNT(columna)` ignora los NULL. Cuando ninguna ciudad tiene dato, `SUM` devuelve NULL y no 0, y eso sirve para distinguir «no se conoce» de «es cero».
 
 ```sql
 SELECT d.nombre                    AS departamento,
@@ -567,7 +553,7 @@ GROUP BY d.id_departamento, d.nombre, d.tipo
 ORDER BY d.nombre;
 ```
 
-El resultado tiene 34 filas (una por división de Colombia). Las seis con población conocida son:
+Salen 34 filas, una por división de Colombia. Las seis que tienen población conocida:
 
 | departamento | tipo | ciudades_registradas | ciudades_con_poblacion | poblacion_conocida |
 |---|---|---:|---:|---:|
@@ -578,9 +564,9 @@ El resultado tiene 34 filas (una por división de Colombia). Las seis con poblac
 | Valle del Cauca | Departamento | 4 | 4 | 3070000 |
 | Zona de Pruebas | Zona experimental | 2 | 2 | 20000 |
 
-Las otras 28 divisiones tienen 1 a 3 ciudades registradas, `ciudades_con_poblacion = 0` y `poblacion_conocida = NULL` (no 0).
+En las otras 28 divisiones hay entre 1 y 3 ciudades registradas, `ciudades_con_poblacion` es 0 y `poblacion_conocida` es NULL (no 0).
 
-**Apoyo para la explicación.** Estas dos consultas completan el análisis:
+Para poder explicar el resultado hice dos consultas más:
 
 ![Pregunta 6, apoyo](evidencias/15b_pregunta-06-apoyo.png)
 
@@ -612,28 +598,28 @@ ORDER BY p.nombre;
 | Ecuador | 24 | 24 | 0 |
 | Perú | 25 | 25 | 0 |
 
-**¿Por qué la suma no representa la población real de Colombia?**
+**¿Por qué la suma no es la población real de Colombia?**
 
-1. **Solo suma 12 de las 50 ciudades registradas.** Las otras 38 tienen la población en `NULL` (desconocida, no cero), y `SUM` las ignora. Los 7 105 000 habitantes son únicamente la población de las ciudades que tienen dato.
-2. **La carga es una muestra.** `data_geografia.sql` dice que solo incluye «ciudades principales de ejemplo» y que la carga completa tiene 1 122 municipios; aquí hay 48 ciudades reales. Faltan casi todos los municipios del país.
-3. **Incluye datos ficticios.** Los 20 000 habitantes de la Zona de Pruebas (paso C9) no corresponden a ningún lugar real.
-4. **Las cifras son estimaciones puntuales** (año de referencia 2026) y no un censo, y la población de un departamento no es solo la de sus ciudades principales. Colombia tiene del orden de 50 millones de habitantes, muy por encima de 7,1 millones.
+1. Solo suma 12 de las 50 ciudades registradas. Las otras 38 tienen la población en NULL (no se conoce, no es cero) y `SUM` las ignora. Los 7.105.000 son solo la población de las ciudades que tienen dato.
+2. La carga es una muestra. El encabezado de `data_geografia.sql` dice que trae «ciudades principales de ejemplo» y que la carga completa tendría 1.122 municipios; aquí hay 48 ciudades reales. Faltan casi todos los municipios.
+3. Entran datos inventados: los 20.000 habitantes de la Zona de Pruebas (paso C9) no son de ningún lugar real.
+4. Las cifras son estimaciones puntuales de 2026, no un censo, y la población de un departamento no es solo la de sus ciudades principales. Colombia tiene alrededor de 50 millones de habitantes, muy por encima de 7,1 millones.
 
-**¿Por qué la ausencia de registros no demuestra que un departamento carezca de ciudades?**
+**¿Por qué no tener registros no demuestra que un departamento no tenga ciudades?**
 
-1. **Perú y Ecuador** tienen sus 25 y 24 divisiones sin una sola ciudad registrada (`divisiones_sin_ciudades = divisiones_registradas`), y es evidente que tienen ciudades: la base solo carga ciudades de Colombia. Cero registros significa «no se cargaron», no «no existen».
-2. **Los departamentos de Colombia** tienen entre 1 y 4 ciudades registradas; Antioquia aparece con 4 aunque tiene más de cien municipios. El número de filas mide cuánta información se capturó, no cuántas ciudades hay en la realidad.
-3. En general, **un `NULL` o un conteo en cero describe lo que la base sabe**, no lo que existe. Por eso las consultas distinguen siempre «desconocido» de «cero real».
+1. Perú y Ecuador tienen sus 25 y 24 divisiones sin una sola ciudad registrada y es obvio que sí tienen ciudades. La base solo trae ciudades de Colombia. Cero registros quiere decir «no se cargaron», no «no existen».
+2. Los departamentos de Colombia tienen entre 1 y 4 ciudades registradas; Antioquia sale con 4 y tiene más de cien municipios. El número de filas mide cuánta información se cargó, no cuántas ciudades hay en la realidad.
+3. En general, un NULL o un conteo en cero describe lo que la base sabe, no lo que existe. Por eso en todas las consultas separé «no se conoce» de «es cero de verdad».
 
 ---
 
-## 12. Operaciones de mantenimiento
+## Preguntas 7, 8 y 9 - Mantenimiento
 
-### Pregunta 7 · Desactivar las ciudades de Antioquia con población desconocida
+### Pregunta 7 - Desactivar las ciudades de Antioquia con población desconocida
 
 ![Pregunta 7](evidencias/16_pregunta-07.png)
 
-**Solución.** Antioquia se identifica con su código `CO-ANT` (una subconsulta devuelve su `id_departamento`) y se filtran las ciudades con `poblacion_estimada IS NULL`. Se comprueba el estado antes y después.
+Antioquia la identifico por su código `CO-ANT` (una subconsulta me da su `id_departamento`) y filtro las ciudades con `poblacion_estimada IS NULL`. Miro el estado antes y después.
 
 ```sql
 UPDATE ciudad
@@ -645,18 +631,18 @@ WHERE id_departamento = (SELECT id_departamento FROM departamento
 
 | ciudad | poblacion_estimada | activo antes | activo después |
 |---|---:|---:|---:|
-| Apartadó | NULL | 1 | **0** |
+| Apartadó | NULL | 1 | 0 |
 | Bello | 550000 | 1 | 1 |
-| Envigado | NULL | 1 | **0** |
+| Envigado | NULL | 1 | 0 |
 | Medellín | 2500000 | 1 | 1 |
 
-**Control.** En toda la tabla quedan 48 ciudades activas y 2 inactivas (`Apartadó` y `Envigado`): ninguna otra ciudad cambió.
+Como control, en toda la tabla quedan 48 ciudades activas y 2 inactivas (Apartadó y Envigado), o sea que ninguna otra cambió.
 
-### Pregunta 8 · Reactivar las ciudades desactivadas
+### Pregunta 8 - Reactivar las ciudades desactivadas
 
 ![Pregunta 8](evidencias/17_pregunta-08.png)
 
-**Solución.** Se reactivan exactamente las ciudades de Antioquia que están inactivas y con población desconocida, es decir, las que dejó la pregunta 7 (antes de ella todas estaban activas por el paso C3).
+Reactivo las ciudades de Antioquia que están inactivas y con población desconocida, que son justo las que dejó la pregunta 7 (antes de ella todas estaban activas por el paso C3).
 
 ```sql
 UPDATE ciudad
@@ -667,16 +653,13 @@ WHERE id_departamento = (SELECT id_departamento FROM departamento
   AND poblacion_estimada IS NULL;
 ```
 
-**Resultado.** Apartadó y Envigado vuelven a `activo = 1`. Control: las 50 ciudades están activas (`activo = 1 → 50`).
+Apartadó y Envigado vuelven a `activo = 1`. En el control las 50 ciudades quedan activas (`activo = 1` con 50).
 
-### Pregunta 9 · Retirar y restaurar ciudades «San» en una copia desechable
+### Pregunta 9 - Retirar y restaurar las ciudades «San» en una copia
 
-Todo ocurre en la base `geografia_copia`; la base `geografia` no se modifica.
+Todo esto pasa en la base `geografia_copia`; la base `geografia` no se toca.
 
-**Paso 9.1 · Crear la copia desechable.** Se copian estructura, claves foráneas y datos de las cuatro tablas (el estado actual, ya con C1 a C9).
-
-<details>
-<summary>Ver la creación de la copia</summary>
+**9.1 Crear la copia.** Copié la estructura, las llaves foráneas y los datos de las cuatro tablas, con el estado actual (ya con C1 a C9). El código completo está en el bloque «Paso 9.1» del script y empieza así:
 
 ```sql
 DROP DATABASE IF EXISTS geografia_copia;
@@ -686,26 +669,10 @@ CREATE TABLE geografia_copia.continente   LIKE geografia.continente;
 CREATE TABLE geografia_copia.pais         LIKE geografia.pais;
 CREATE TABLE geografia_copia.departamento LIKE geografia.departamento;
 CREATE TABLE geografia_copia.ciudad       LIKE geografia.ciudad;
-
-ALTER TABLE geografia_copia.pais
-  ADD CONSTRAINT fk_pais_continente FOREIGN KEY (id_continente)
-      REFERENCES geografia_copia.continente (id_continente);
-ALTER TABLE geografia_copia.departamento
-  ADD CONSTRAINT fk_depto_pais FOREIGN KEY (id_pais)
-      REFERENCES geografia_copia.pais (id_pais);
-ALTER TABLE geografia_copia.ciudad
-  ADD CONSTRAINT fk_ciudad_departamento FOREIGN KEY (id_departamento)
-      REFERENCES geografia_copia.departamento (id_departamento);
-
-INSERT INTO geografia_copia.continente   SELECT * FROM geografia.continente;
-INSERT INTO geografia_copia.pais         SELECT * FROM geografia.pais;
-INSERT INTO geografia_copia.departamento SELECT * FROM geografia.departamento;
-INSERT INTO geografia_copia.ciudad       SELECT * FROM geografia.ciudad;
+-- (llaves foráneas e INSERT ... SELECT de las cuatro tablas, ver el script)
 ```
 
-</details>
-
-**Paso 9.2 · Registros candidatos.** La condición es: ciudad de Colombia, nombre que comienza por «San» y población `NULL`. La consulta muestra también por qué «Santa Marta» **no** se retira: empieza por las letras «San», pero no es la palabra «San».
+**9.2 Candidatas.** La condición es: ciudad de Colombia, nombre que empieza por la palabra «San» y población en NULL. La consulta también muestra por qué Santa Marta no se retira: empieza con las letras «San» pero no es la palabra «San».
 
 ![Pregunta 9, antes](evidencias/18a_pregunta-09-antes.png)
 
@@ -731,7 +698,7 @@ ORDER BY c.nombre;
 | 46 | 95001 | San José del Guaviare | Guaviare | NULL | Palabra San (se retira) |
 | 23 | 47001 | Santa Marta | Magdalena | NULL | Prefijo de otra palabra (se conserva) |
 
-**Paso 9.3 · Respaldo de los registros afectados.** Antes de borrar se guardan los registros completos en `respaldo_ciudades_san`. Esa tabla documenta los registros afectados y permite restaurarlos.
+**9.3 Respaldo.** Antes de borrar guardé los registros completos en `respaldo_ciudades_san`. Esa tabla sirve para documentar qué se afectó y para restaurarlo después.
 
 ```sql
 CREATE TABLE respaldo_ciudades_san AS
@@ -749,7 +716,7 @@ WHERE p.codigo_iso2 = 'CO'
 | 43 | 28 | 88001 | San Andrés | NULL | NULL | 1 | NULL |
 | 46 | 17 | 95001 | San José del Guaviare | NULL | NULL | 1 | NULL |
 
-**Paso 9.4 · Retirar las ciudades.** El `DELETE` usa la clave primaria listada en el respaldo, de modo que borra exactamente esos dos registros.
+**9.4 Retirar.** El `DELETE` usa las llaves primarias que están en el respaldo, así que borra exactamente esos dos registros.
 
 ![Pregunta 9, DELETE](evidencias/18b_pregunta-09-delete.png)
 
@@ -758,9 +725,9 @@ DELETE FROM ciudad
 WHERE id_ciudad IN (SELECT id_ciudad FROM respaldo_ciudades_san);
 ```
 
-**Registros afectados: 2.** La copia pasa de 50 a **48** ciudades, las ciudades retiradas ya no existen (`retiradas_que_siguen_existiendo = 0`) y entre las que comienzan por «San» solo queda Santa Marta.
+Se borran 2 registros, los dos que están en el respaldo. En la captura se ve que la copia pasa de 50 a 48 ciudades, que las retiradas ya no existen (`retiradas_que_siguen_existiendo = 0`) y que entre las que empiezan por «San» solo queda Santa Marta.
 
-**Paso 9.5 · Restaurar la copia.** Se reinsertan los registros desde el respaldo con los mismos valores, incluida la clave primaria, y se compara la copia contra la base original `geografia`.
+**9.5 Restaurar.** Volví a insertar los registros desde el respaldo con los mismos valores, incluida la llave primaria, y comparé la copia contra `geografia`.
 
 ![Pregunta 9, restauración](evidencias/18c_pregunta-09-restauracion.png)
 
@@ -776,18 +743,6 @@ FROM respaldo_ciudades_san;
 |---:|---:|---:|
 | 50 | 50 | 0 |
 
-**Resultado.** La copia vuelve a tener 50 ciudades y 0 filas diferentes frente a `geografia` (se compara cada atributo, tratando los `NULL` como iguales entre sí con `<=>`). Las tres ciudades «San…» están de nuevo. Al final, `geografia` sigue con sus 50 ciudades: nunca fue modificada.
+La copia vuelve a tener 50 ciudades y 0 filas diferentes frente a `geografia`. Para comparar uso `<=>`, que trata dos NULL como iguales. Las tres ciudades que empiezan por «San» están otra vez, y `geografia` sigue con sus 50 ciudades porque nunca la modifiqué.
 
-**Limpieza.** Terminadas las evidencias, el script elimina las copias auxiliares (`geografia_copia` y `geografia_original`) con `DROP DATABASE`. La base de trabajo `geografia` se conserva.
-
----
-
-## 13. Resumen de pasos y preguntas
-
-| Bloque | Pasos y preguntas | Estado |
-|---|---|---|
-| Check-in | Preguntas 1 y 2, Paso C1 | Resueltos |
-| Carga original | Preguntas 3 y 4 | Resueltas |
-| Preparación común | Pasos C2 a C9 | Resueltos |
-| Análisis | Preguntas 5 y 6 | Resueltas |
-| Mantenimiento | Preguntas 7, 8 y 9 | Resueltas |
+**Limpieza.** Cuando ya tenía todas las capturas, borré las dos copias auxiliares (`geografia_copia` y `geografia_original`) con `DROP DATABASE`. La base `geografia` se queda.
